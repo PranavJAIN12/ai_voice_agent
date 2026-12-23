@@ -1,36 +1,105 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# CoachLume — AI Voice Agent
+
+AI-powered voice coaching and resume-based interview web application built with **Next.js**, **Convex**, **Stack Auth**, **AssemblyAI**, and **OpenAI**.
+
+**Live Demo:** [coachlume.vercel.app](https://coachlume.vercel.app)
+
+---
+
+## Overview
+
+CoachLume provides interactive discussion rooms and resume-aware interview practice with voice recording, transcription, AI-generated feedback, and session summaries.
+
+## Key Features
+
+- **Discussion Rooms** — Structured AI coaching sessions persisted in Convex (`convex/DiscussionRoom.js`)
+- **Resume-Based Interviews** — Parse uploaded PDF/DOCX resumes (`pdf-parse`, `pdfjs-dist`, `mammoth`) and run tailored interview sessions (`app/(main)/resumeBasedInterview`)
+- **Voice Input & Transcription** — Browser audio capture (`recordrtc`) paired with AssemblyAI speech-to-text
+- **Session Summaries** — Review generated feedback and transcripts in `app/(main)/view-summary`
+- **Authentication** — User auth and protected routes via Stack Auth (`@stackframe/stack`, `middleware.js`)
+- **API Routes** — Server routes under `app/api/ats-check` and `app/api/assistant`
+- **Theming & UI** — Light/dark theme support built with Tailwind CSS and Radix/ShadCN UI components
+
+## Tech Stack
+
+| Layer | Technologies |
+|---|---|
+| **Frontend** | Next.js (App Router), React, Tailwind CSS, Radix / ShadCN UI, Lucide Icons, Sonner, React Markdown |
+| **Backend & Data** | Convex, Next.js API Routes |
+| **Auth** | Stack Auth (`@stackframe/stack`) |
+| **AI & Audio** | OpenAI API, AssemblyAI, `recordrtc`, `react-native-tts` |
+| **Document Parsing** | `pdf-parse`, `pdfjs-dist`, `mammoth`, `formidable`, `use-file-picker` |
+
+## Project Structure
+
+```text
+app/
+├── (main)/
+│   ├── dashboard/                # Main workspace and session launcher
+│   ├── discussionRoom/           # Interactive coaching room
+│   ├── resumeBasedInterview/     # Resume-driven interview flow
+│   ├── view-summary/             # Post-session summaries
+│   └── _components/              # Shared authenticated UI components
+├── api/
+│   ├── assistant/                # Assistant API route
+│   └── ats-check/                # Resume ATS check endpoint
+├── handler/[...stack]/           # Stack Auth route handler
+└── utils/embeddings.js           # Embedding helpers
+convex/                           # Database schema & functions
+components/ui/                    # ShadCN / Radix primitives
+services/                         # Client service helpers
+```
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 18+
+- A [Convex](https://www.convex.dev/) project
+- A [Stack Auth](https://stack-auth.com/) project
+- API keys for the configured LLM / transcription services
+
+### Installation
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/PranavJAIN12/ai_voice_agent.git
+cd ai_voice_agent
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Environment Variables
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+Create a `.env.local` file in the project root with your own credentials:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```env
+NEXT_PUBLIC_CONVEX_URL=
+GOOGLE_API_KEY=
+GEMINI_MODEL=
+NEXT_PUBLIC_OPEN_AI_KEY=
+NEXT_PUBLIC_GOOGLE_GEMINI_KEY=
+NEXT_PUBLIC_OPENROUTER_KEY=
+```
 
-## Learn More
+*(Also configure your Stack Auth and Convex CLI environment variables as required by your local project setup.)*
 
-To learn more about Next.js, take a look at the following resources:
+> **Security Note:** Avoid exposing secret LLM provider keys via `NEXT_PUBLIC_` variables in production deployments—move provider calls to server-side Next.js API routes or Convex actions.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Run Locally
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+# Start Next.js development server (Turbopack)
+npm run dev
+```
 
-## Deploy on Vercel
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Available Scripts
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npm run dev` — Start the development server (`next dev --turbopack`)
+- `npm run build` — Build for production
+- `npm run start` — Start the production server
+- `npm run lint` — Run ESLint
+
+## Contributing
+
+Contributions and bug reports are welcome. Please open an issue to discuss significant changes before submitting a pull request.
