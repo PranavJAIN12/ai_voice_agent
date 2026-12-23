@@ -1,6 +1,6 @@
 # CoachLume — AI Voice Agent
 
-AI-powered voice coaching and resume-based interview web application built with **Next.js**, **Convex**, **Stack Auth**, **AssemblyAI**, and **OpenAI**.
+AI-powered voice coaching and resume-based interview web application built with **Next.js**, **Convex**, **Stack Auth**, **OpenAI**, and **RecordRTC**.
 
 **Live Demo:** [coachlume.vercel.app](https://coachlume.vercel.app)
 
@@ -8,16 +8,16 @@ AI-powered voice coaching and resume-based interview web application built with 
 
 ## Overview
 
-CoachLume provides interactive discussion rooms and resume-aware interview practice with voice recording, transcription, AI-generated feedback, and session summaries.
+CoachLume provides interactive discussion rooms and resume-aware interview practice with browser audio capture, speech synthesis, AI-powered assistant/ATS API routes (`gpt-4.1-mini`), and session summaries stored in Convex.
 
 ## Key Features
 
-- **Discussion Rooms** — Structured AI coaching sessions persisted in Convex (`convex/DiscussionRoom.js`)
-- **Resume-Based Interviews** — Parse uploaded PDF/DOCX resumes (`pdf-parse`, `pdfjs-dist`, `mammoth`) and run tailored interview sessions (`app/(main)/resumeBasedInterview`)
-- **Voice Input & Transcription** — Browser audio capture (`recordrtc`) paired with AssemblyAI speech-to-text
-- **Session Summaries** — Review generated feedback and transcripts in `app/(main)/view-summary`
+- **Discussion Rooms** — Interactive coaching sessions persisted in Convex (`convex/DiscussionRoom.js`)
+- **Resume-Based Interviews** — Tailored interview workflow under `app/(main)/resumeBasedInterview`
+- **Voice Capture & Speech** — Browser audio recording via `recordrtc` (dynamically imported) and browser speech synthesis (`speechSynthesis`)
+- **AI API Routes** — Server routes under `app/api/assistant` (Q&A with `loadKnowledge`) and `app/api/ats-check` (resume analysis) powered by OpenAI `gpt-4.1-mini`
+- **Session Summaries** — Review session feedback in `app/(main)/view-summary`
 - **Authentication** — User auth and protected routes via Stack Auth (`@stackframe/stack`, `middleware.js`)
-- **API Routes** — Server routes under `app/api/ats-check` and `app/api/assistant`
 - **Theming & UI** — Light/dark theme support built with Tailwind CSS and Radix/ShadCN UI components
 
 ## Tech Stack
@@ -27,8 +27,7 @@ CoachLume provides interactive discussion rooms and resume-aware interview pract
 | **Frontend** | Next.js (App Router), React, Tailwind CSS, Radix / ShadCN UI, Lucide Icons, Sonner, React Markdown |
 | **Backend & Data** | Convex, Next.js API Routes |
 | **Auth** | Stack Auth (`@stackframe/stack`) |
-| **AI & Audio** | OpenAI API, AssemblyAI, `recordrtc`, `react-native-tts` |
-| **Document Parsing** | `pdf-parse`, `pdfjs-dist`, `mammoth`, `formidable`, `use-file-picker` |
+| **AI & Audio** | OpenAI API (`gpt-4.1-mini`), `recordrtc`, Web Speech API |
 
 ## Project Structure
 
@@ -41,13 +40,15 @@ app/
 │   ├── view-summary/             # Post-session summaries
 │   └── _components/              # Shared authenticated UI components
 ├── api/
-│   ├── assistant/                # Assistant API route
-│   └── ats-check/                # Resume ATS check endpoint
+│   ├── assistant/                # OpenAI Q&A route
+│   └── ats-check/                # OpenAI resume ATS check route
 ├── handler/[...stack]/           # Stack Auth route handler
 └── utils/embeddings.js           # Embedding helpers
 convex/                           # Database schema & functions
 components/ui/                    # ShadCN / Radix primitives
-services/                         # Client service helpers
+data/                             # Local knowledge files
+services/                         # Client service configuration
+utils/loadKnowledge.js            # Knowledge loader helper
 ```
 
 ## Getting Started
@@ -57,7 +58,7 @@ services/                         # Client service helpers
 - Node.js 18+
 - A [Convex](https://www.convex.dev/) project
 - A [Stack Auth](https://stack-auth.com/) project
-- API keys for the configured LLM / transcription services
+- An OpenAI API key
 
 ### Installation
 
@@ -73,21 +74,16 @@ Create a `.env.local` file in the project root with your own credentials:
 
 ```env
 NEXT_PUBLIC_CONVEX_URL=
-GOOGLE_API_KEY=
-GEMINI_MODEL=
 NEXT_PUBLIC_OPEN_AI_KEY=
-NEXT_PUBLIC_GOOGLE_GEMINI_KEY=
-NEXT_PUBLIC_OPENROUTER_KEY=
 ```
 
 *(Also configure your Stack Auth and Convex CLI environment variables as required by your local project setup.)*
 
-> **Security Note:** Avoid exposing secret LLM provider keys via `NEXT_PUBLIC_` variables in production deployments—move provider calls to server-side Next.js API routes or Convex actions.
+> **Security Note:** Rename `NEXT_PUBLIC_OPEN_AI_KEY` to a server-only variable (e.g., `OPENAI_API_KEY`) in production—the `NEXT_PUBLIC_` prefix is reserved for values safe to expose to the browser.
 
 ### Run Locally
 
 ```bash
-# Start Next.js development server (Turbopack)
 npm run dev
 ```
 
